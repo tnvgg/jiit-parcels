@@ -132,6 +132,7 @@ export default function NewRequestPage() {
            value={customEta}
            onChange={(e) => setCustomEta(e.target.value)}
            placeholder="e.g. 10 mins / 5:30 PM"
+           maxLength={50}
            className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg"
            />
         </div>

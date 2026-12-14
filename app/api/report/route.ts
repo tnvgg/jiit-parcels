@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const cleanReason = sanitizeInput(reason)
+    const cleanReason = sanitizeInput(reason, MAX_REASON_LENGTH)
     if (!cleanReason) {
       return NextResponse.json({ error: 'Reason is required' }, { status: 400 })
     }

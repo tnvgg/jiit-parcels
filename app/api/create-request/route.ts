@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import { sanitizeInput } from '@/lib/sanitize-api'
+import validator from 'validator'
+import { sanitizeInput, validatePhone } from '@/lib/sanitize'
 import { encryptPhone } from '@/lib/crypto'
+import { HOSTELS, ORDER_TYPES } from '@/types/database'
+
+const MAX_ETA_LENGTH = 50
 
 export async function POST(request: Request) {
   try {
@@ -16,9 +20,41 @@ export async function POST(request: Request) {
     const body = await request.json()
     const { hostel, gateNumber, orderType, eta, paid, details, price, phone, notificationEmail } = body
     
-    if (!phone || !gateNumber || !price) {
+    if (!phone || !gateNumber || price === undefined || price === null) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
+
+    if (!HOSTELS.includes(hostel)) {
+      return NextResponse.json({ error: 'Invalid hostel' }, { status: 400 })
+    }
+
+    if (!ORDER_TYPES.includes(orderType)) {
+      return NextResponse.json({ error: 'Invalid order type' }, { status: 400 })
+    }
+
+    if (typeof paid !== 'boolean') {
+      return NextResponse.json({ error: 'Invalid payment status' }, { status: 400 })
+    }
+
+    if (!Number.isInteger(price) || price < 10 || price > 100) {
+      return NextResponse.json({ error: 'Price must be a whole number between 10 and 100' }, { status: 400 })
+    }
+
+    if (!validatePhone(phone)) {
+      return NextResponse.json({ error: 'Invalid phone number format' }, { status: 400 })
+    }
+
+    if (typeof notificationEmail !== 'string' || !validator.isEmail(notificationEmail)) {
+      return NextResponse.json({ error: 'Invalid notification email' }, { status: 400 })
+    }
+
+    const cleanGate = sanitizeInput(gateNumber, 10)
+    if (!cleanGate) {
+      return NextResponse.json({ error: 'Invalid gate number' }, { status: 400 })
+    }
+
+    const cleanEta = sanitizeInput(eta, MAX_ETA_LENGTH) || 'Already here'
+    const cleanDetails = sanitizeInput(details)
 
     const supabaseAdmin = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -45,9 +81,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Only JIIT students can post requests.' }, { status: 403 })
     }
 
-    const phoneEncrypted = encryptPhone(phone)
-    const cleanDetails = sanitizeInput(details || '')
-    const cleanGate = sanitizeInput(gateNumber)
+    const phoneEncrypted = encryptPhone(phone.replace(/\s+/g, ''))
 
     await supabaseAdmin
       .from('profiles')
@@ -61,7 +95,7 @@ export async function POST(request: Request) {
         hostel,
         gate_number: cleanGate,
         order_type: orderType,
-        eta,
+        eta: cleanEta,
         paid,
         details: cleanDetails,
         price,

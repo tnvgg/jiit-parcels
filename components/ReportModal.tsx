@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
 
 interface ReportModalProps {
   requestId: string
@@ -23,43 +22,15 @@ export default function ReportModal({ requestId, onClose }: ReportModalProps) {
     setError(null)
 
     try {
-      const { data: { user }, error: authError } = await supabase.auth.getUser()
-      
-      if (authError || !user) {
-        setError('You must be logged in to report')
-        setSubmitting(false)
-        return
-      }
+      const res = await fetch('/api/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requestId, reason: reason.trim() })
+      })
+      const data = await res.json().catch(() => ({}))
 
-      const { data: requestData, error: fetchError } = await supabase
-        .from('pickup_requests')
-        .select('accepted_by, status')
-        .eq('id', requestId)
-        .single()
-
-      if (fetchError || !requestData) {
-        setError('Failed to fetch request details')
-        setSubmitting(false)
-        return
-      }
-
-      if (!requestData.accepted_by) {
-        setError('This request has not been accepted yet')
-        setSubmitting(false)
-        return
-      }
-
-      const { error: insertError } = await supabase
-        .from('reports')
-        .insert({
-          request_id: requestId,
-          reporter_id: user.id,
-          reported_user_id: requestData.accepted_by,
-          reason: reason.trim(),
-        })
-
-      if (insertError) {
-        setError(`Failed to submit report: ${insertError.message}`)
+      if (!res.ok) {
+        setError(data.error || 'Failed to submit report')
         setSubmitting(false)
         return
       }
@@ -113,6 +84,7 @@ export default function ReportModal({ requestId, onClose }: ReportModalProps) {
               className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 placeholder-gray-500"
               rows={4}
               placeholder="Describe what happened..."
+              maxLength={1000}
               required
               disabled={submitting}
             />

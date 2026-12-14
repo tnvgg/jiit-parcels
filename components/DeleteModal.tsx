@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
 
 interface DeleteModalProps {
   requestId: string
@@ -18,13 +17,15 @@ async function handleDelete() {
   setError('')
 
   try {
-    const { error } = await supabase
-      .from('pickup_requests')
-      .delete()
-      .eq('id', requestId)
+    const res = await fetch('/api/delete-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requestId })
+    })
+    const data = await res.json().catch(() => ({}))
 
-    if (error) {
-      setError(error.message)
+    if (!res.ok) {
+      setError(data.error || 'Failed to delete request')
       return
     }
 

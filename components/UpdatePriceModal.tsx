@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { supabase } from '@/lib/supabase'
 
 interface UpdatePriceModalProps {
   requestId: string
@@ -25,19 +24,9 @@ export default function UpdatePriceModal({ requestId, currentPrice, onClose, onS
     setError('')
 
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      
-      if (!session) {
-        setError('Not authenticated')
-        return
-      }
-
       const res = await fetch('/api/update-price', {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ requestId, newPrice: price })
       })
 

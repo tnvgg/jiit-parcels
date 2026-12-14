@@ -80,8 +80,8 @@ export default function HomePage() {
       .from('pickup_requests')
       .select(`
         *,
-        requester:profiles!pickup_requests_requester_id_fkey(id, name, email, phone, phone_encrypted, hostel, gender),
-        accepter:profiles!pickup_requests_accepted_by_fkey(id, name, email, phone, phone_encrypted, hostel, gender)
+        requester:public_profiles!pickup_requests_requester_id_fkey(id, name, hostel),
+        accepter:public_profiles!pickup_requests_accepted_by_fkey(id, name, hostel)
       `)
       .eq('status', 'waiting')
       .gte('created_at', twoHoursAgo)

@@ -35,14 +35,11 @@ export default function NewRequestPage() {
         if (isMounted) setUserSession(user)
         const { data: profile } = await supabase
           .from('profiles')
-          .select('*')
+          .select('hostel')
           .eq('id', user.id)
           .single()
-        if (isMounted && profile) {
-          setHostel(profile.hostel || 'ABB3')
-          setPhone(profile.phone || '')
-          setNotifEmail(profile.email || user.email || '')
-        } else if (isMounted && !profile) {
+        if (isMounted) {
+          if (profile?.hostel) setHostel(profile.hostel)
           setNotifEmail(user.email || '')
         }
       } catch (err) {

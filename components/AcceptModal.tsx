@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { PickupRequest } from '@/types/database'
-import { supabase } from '@/lib/supabase' 
 
 interface AcceptModalProps {
   request: PickupRequest
@@ -26,12 +25,9 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
   useEffect(() => {
   async function fetchUserPhone() {
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('phone_encrypted')
-        .eq('id', currentUserId)
-        .single()
-      if (data?.phone_encrypted) {
+      const res = await fetch('/api/has-phone')
+      const data = res.ok ? await res.json() : null
+      if (data?.hasPhone) {
         setPhoneNumber('SAVED_IN_DB_') 
       }
     } catch (err) {

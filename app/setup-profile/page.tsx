@@ -22,8 +22,9 @@ export default function SetupProfilePage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { router.push('/login'); return }
 
-    const { data: profile } = await supabase.from('profiles').select('phone_encrypted, hostel').eq('id', user.id).single()
-    if (profile?.phone_encrypted && profile?.hostel) {
+    const { data: profile } = await supabase.from('profiles').select('hostel').eq('id', user.id).single()
+    const phoneStatus = await fetch('/api/has-phone').then(r => (r.ok ? r.json() : null)).catch(() => null)
+    if (phoneStatus?.hasPhone && profile?.hostel) {
       router.push('/')
       return
     }

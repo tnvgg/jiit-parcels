@@ -40,7 +40,7 @@ export function useProfileGuard() {
         // 3. Get Profile
         let { data: profileData, error: profileError } = await supabase
           .from('profiles')
-          .select('*')
+          .select('id, name, hostel, gender, role, banned')
           .eq('id', user.id)
           .single();
 
@@ -57,7 +57,7 @@ export function useProfileGuard() {
               phone: '',
               hostel: 'H3'
             })
-            .select()
+            .select('id, name, hostel, gender, role, banned')
             .single();
             
           if (createError) {

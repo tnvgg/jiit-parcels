@@ -73,7 +73,7 @@ export default function NewRequestPage() {
           notificationEmail: notifEmail
         })
       })
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(data.error || 'Failed to create request')
       router.push('/')
     } catch (err: any) {

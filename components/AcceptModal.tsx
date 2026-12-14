@@ -16,6 +16,9 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
   const [success, setSuccess] = useState(false)
   const [phoneNumber, setPhoneNumber] = useState('')
   const [loadingProfile, setLoadingProfile] = useState(true)
+  const [hasSavedPhone, setHasSavedPhone] = useState(false)
+  const [changingPhone, setChangingPhone] = useState(false)
+  const usingSavedPhone = hasSavedPhone && !changingPhone
   
   const [acceptedData, setAcceptedData] = useState<{
     requesterName: string
@@ -27,9 +30,7 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
     try {
       const res = await fetch('/api/has-phone')
       const data = res.ok ? await res.json() : null
-      if (data?.hasPhone) {
-        setPhoneNumber('SAVED_IN_DB_') 
-      }
+      setHasSavedPhone(Boolean(data?.hasPhone))
     } catch (err) {
       console.error('Error fetching phone:', err)
     } finally {
@@ -40,7 +41,7 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
 }, [currentUserId])
 
   async function handleAccept() {
-    if (!phoneNumber || phoneNumber.length !== 10) {
+    if (!usingSavedPhone && (!phoneNumber || phoneNumber.length !== 10)) {
       setError('Please enter a valid 10-digit phone number to accept')
       return
     }
@@ -52,10 +53,11 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
       const response = await fetch('/api/accept-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requestId: request.id,
-          phone: phoneNumber 
-        })
+        body: JSON.stringify(
+          usingSavedPhone
+            ? { requestId: request.id }
+            : { requestId: request.id, phone: phoneNumber }
+        )
       })
 
       const data = await response.json()
@@ -148,6 +150,17 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
           
           {loadingProfile ? (
             <div className="h-10 w-full bg-neutral-800 animate-pulse rounded-lg"></div>
+          ) : usingSavedPhone ? (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-gray-300">Using your saved number</span>
+              <button
+                type="button"
+                onClick={() => setChangingPhone(true)}
+                className="text-blue-400 hover:text-blue-300 transition"
+              >
+                change
+              </button>
+            </div>
           ) : (
             <div className="relative">
                 <span className="absolute left-3 top-2.5 text-gray-500 text-sm">+91</span>
@@ -187,7 +200,7 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
           </button>
           <button
             onClick={handleAccept}
-            disabled={accepting || loadingProfile || !phoneNumber || phoneNumber.length !== 10}
+            disabled={accepting || loadingProfile || (!usingSavedPhone && phoneNumber.length !== 10)}
             className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition font-bold disabled:bg-neutral-800 disabled:text-gray-500 disabled:cursor-not-allowed shadow-lg shadow-blue-900/20"
           >
             {accepting ? 'Processing...' : 'Confirm & Accept'}

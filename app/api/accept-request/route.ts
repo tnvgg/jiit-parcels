@@ -51,6 +51,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'You are banned.' }, { status: 403 })
     }
 
+    // With no phone in the body, the saved number is used.
+    if (!accepterProfile.phone_encrypted) {
+      return NextResponse.json({ error: 'Please enter your phone number to accept' }, { status: 400 })
+    }
+
     const { data: pickupRequest, error: requestError } = await supabaseAdmin
       .from('pickup_requests')
       .select(`

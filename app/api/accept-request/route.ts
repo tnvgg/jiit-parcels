@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { decryptPhone, encryptPhone } from '@/lib/crypto'
 import { sendAcceptanceEmail } from '@/lib/email'
+import { validatePhone } from '@/lib/sanitize'
 
 export async function POST(request: Request) {
   try {
@@ -26,7 +27,10 @@ export async function POST(request: Request) {
     )
 
     if (phone) {
-      const phoneEncrypted = encryptPhone(phone)
+      if (!validatePhone(phone)) {
+        return NextResponse.json({ error: 'Invalid phone number format' }, { status: 400 })
+      }
+      const phoneEncrypted = encryptPhone(phone.replace(/\s+/g, ''))
       await supabaseAdmin
         .from('profiles')
         .update({ phone_encrypted: phoneEncrypted })
@@ -64,23 +68,31 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Request not found' }, { status: 404 })
     }
 
-    if (pickupRequest.status === 'accepted') {
-      return NextResponse.json({ error: 'This request has already been accepted' }, { status: 400 })
+    if (pickupRequest.status !== 'waiting') {
+      return NextResponse.json({ error: 'Already accepted' }, { status: 409 })
     }
     
     if (pickupRequest.requester_id === user.id) {
       return NextResponse.json({ error: 'You cannot accept your own request' }, { status: 400 })
     }
 
-    const { error: updateError } = await supabaseAdmin
+    // Only succeeds if the request is still waiting, so two people can't
+    // accept the same request.
+    const { data: acceptedRows, error: updateError } = await supabaseAdmin
       .from('pickup_requests')
       .update({
         status: 'accepted',
         accepted_by: user.id 
       })
       .eq('id', requestId)
+      .eq('status', 'waiting')
+      .select()
 
     if (updateError) throw updateError
+
+    if (!acceptedRows || acceptedRows.length === 0) {
+      return NextResponse.json({ error: 'Already accepted' }, { status: 409 })
+    }
 
     // decryptPhone returns null if a stored value can't be decrypted
     const requesterPhone: string | null = pickupRequest.requester?.phone_encrypted

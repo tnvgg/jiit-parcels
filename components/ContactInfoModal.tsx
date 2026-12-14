@@ -10,7 +10,7 @@ interface ContactInfoModalProps {
 }
 
 export default function ContactInfoModal({ user, role, phone, onClose }: ContactInfoModalProps) {
-  const displayPhone = phone || user.phone_encrypted || 'Not provided'
+  const displayPhone = phone || 'Not provided'
   
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">

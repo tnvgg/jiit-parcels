@@ -82,11 +82,12 @@ export async function POST(request: Request) {
 
     if (updateError) throw updateError
 
-    const requesterPhone = pickupRequest.requester?.phone_encrypted 
-      ? decryptPhone(pickupRequest.requester.phone_encrypted) 
+    // decryptPhone returns null if a stored value can't be decrypted
+    const requesterPhone: string | null = pickupRequest.requester?.phone_encrypted
+      ? decryptPhone(pickupRequest.requester.phone_encrypted)
       : null
 
-    const accepterPhone = accepterProfile.phone_encrypted
+    const accepterPhone: string | null = accepterProfile.phone_encrypted
       ? decryptPhone(accepterProfile.phone_encrypted)
       : null
 
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
         to: pickupRequest.requester.email,
         requesterName: pickupRequest.requester.name,
         acceptorName: accepterProfile.name,
-        acceptorPhone: accepterPhone || 'Not provided',
+        acceptorPhone: accepterPhone ?? 'Not provided',
         requestDetails: {
           orderType: pickupRequest.order_type,
           hostel: pickupRequest.hostel,
@@ -111,9 +112,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ 
       success: true,
       requesterName: pickupRequest.requester.name,
-      requesterPhone: requesterPhone,
+      requesterPhone: requesterPhone ?? null,
       accepterName: accepterProfile.name,
-      accepterPhone: accepterPhone
+      accepterPhone: accepterPhone ?? null
     })
   } catch (error: any) {
     console.error('Accept request error:', error)

@@ -36,19 +36,26 @@ export async function GET(request: Request) {
       const isAccepter = req.accepted_by === user.id
       const isMatched = req.status === 'accepted'
 
+      // decryptPhone returns null when a value can't be decrypted
+      const revealPhone = (profile: { phone_encrypted?: string | null }, allowed: boolean): string | null =>
+        allowed && profile.phone_encrypted ? decryptPhone(profile.phone_encrypted) : null
+
+      // never send phone_encrypted to the browser
+      const publicFields = (profile: Record<string, unknown>) => {
+        const copy = { ...profile }
+        delete copy.phone_encrypted
+        return copy
+      }
+
       return {
         ...req,
         requester: req.requester ? {
-          ...req.requester,
-          phone: (isMatched && isAccepter && req.requester.phone_encrypted)
-            ? decryptPhone(req.requester.phone_encrypted)
-            : null
+          ...publicFields(req.requester),
+          phone: revealPhone(req.requester, isMatched && isAccepter)
         } : null,
         accepter: req.accepter ? {
-          ...req.accepter,
-          phone: (isMatched && isRequester && req.accepter.phone_encrypted)
-            ? decryptPhone(req.accepter.phone_encrypted)
-            : null
+          ...publicFields(req.accepter),
+          phone: revealPhone(req.accepter, isMatched && isRequester)
         } : null
       }
     })

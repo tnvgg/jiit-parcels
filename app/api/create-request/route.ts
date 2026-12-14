@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
-import validator from 'validator'
 import { sanitizeInput, validatePhone } from '@/lib/sanitize'
 import { encryptPhone } from '@/lib/crypto'
 import { HOSTELS, ORDER_TYPES } from '@/types/database'
@@ -18,7 +17,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json()
-    const { hostel, gateNumber, orderType, eta, paid, details, price, phone, notificationEmail } = body
+    const { hostel, gateNumber, orderType, eta, paid, details, price, phone } = body
     
     if (!phone || !gateNumber || price === undefined || price === null) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
@@ -42,10 +41,6 @@ export async function POST(request: Request) {
 
     if (!validatePhone(phone)) {
       return NextResponse.json({ error: 'Invalid phone number format' }, { status: 400 })
-    }
-
-    if (typeof notificationEmail !== 'string' || !validator.isEmail(notificationEmail)) {
-      return NextResponse.json({ error: 'Invalid notification email' }, { status: 400 })
     }
 
     const cleanGate = sanitizeInput(gateNumber, 10)
@@ -99,8 +94,7 @@ export async function POST(request: Request) {
         paid,
         details: cleanDetails,
         price,
-        status: 'waiting',
-        notification_email: notificationEmail
+        status: 'waiting'
       })
       .select()
       .single()

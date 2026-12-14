@@ -17,7 +17,6 @@ export default function NewRequestPage() {
   const [customEta, setCustomEta] = useState('')
   const [paid, setPaid] = useState(false)
   const [phone, setPhone] = useState('')
-  const [notifEmail, setNotifEmail] = useState('')
   const [details, setDetails] = useState('')
   const [price, setPrice] = useState<number>(25)
   const [submitting, setSubmitting] = useState(false)
@@ -38,10 +37,7 @@ export default function NewRequestPage() {
           .select('hostel')
           .eq('id', user.id)
           .single()
-        if (isMounted) {
-          if (profile?.hostel) setHostel(profile.hostel)
-          setNotifEmail(user.email || '')
-        }
+        if (isMounted && profile?.hostel) setHostel(profile.hostel)
       } catch (err) {
         console.error(err)
       } finally {
@@ -69,8 +65,7 @@ export default function NewRequestPage() {
           paid,
           details,
           price,
-          phone,
-          notificationEmail: notifEmail
+          phone
         })
       })
       const data = await response.json().catch(() => ({}))
@@ -150,10 +145,6 @@ export default function NewRequestPage() {
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
           <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg focus:outline-none focus:border-blue-500 transition" required placeholder="9876543210" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Notification Email</label>
-          <input type="email" value={notifEmail} onChange={(e) => setNotifEmail(e.target.value)} className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg focus:outline-none focus:border-blue-500 transition" required />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-300 mb-2">Additional Details</label>

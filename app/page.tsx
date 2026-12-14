@@ -79,7 +79,8 @@ export default function HomePage() {
     let query = supabase
       .from('pickup_requests')
       .select(`
-        *,
+        id, requester_id, hostel, gate_number, order_type, eta, paid, details,
+        price, status, accepted_by, created_at,
         requester:public_profiles!pickup_requests_requester_id_fkey(id, name, hostel),
         accepter:public_profiles!pickup_requests_accepted_by_fkey(id, name, hostel)
       `)
@@ -98,7 +99,7 @@ export default function HomePage() {
     } else {
       const validRequests = (data || []).filter(
         (req: any) => req.requester !== null
-      ) as PickupRequest[]
+      ) as unknown as PickupRequest[]
       setRequests(validRequests)
     }
 

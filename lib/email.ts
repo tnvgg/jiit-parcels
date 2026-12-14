@@ -3,17 +3,22 @@ import nodemailer from 'nodemailer';
 const GMAIL_USER = process.env.GMAIL_USER
 const GMAIL_PASS = process.env.GMAIL_APP_PASSWORD
 
-console.log("Initializing Email Transporter with user:", GMAIL_USER);
-
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
     user: GMAIL_USER, 
     pass: GMAIL_PASS, 
   },
-  logger: true,
-  debug: true,
 });
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 export async function sendAcceptanceEmail({
   to,
@@ -34,24 +39,14 @@ export async function sendAcceptanceEmail({
     requestId: string;
   };
 }) {
-  const { orderType, hostel, gate, price } = requestDetails;
-  
-  try {
-    console.log(`Attempting to send email via Gmail...`);
-    console.log(`To: ${to}`);
+  const orderType = escapeHtml(requestDetails.orderType);
+  const hostel = escapeHtml(requestDetails.hostel);
+  const gate = escapeHtml(requestDetails.gate);
+  const price = escapeHtml(requestDetails.price);
+  const safeAcceptorName = escapeHtml(acceptorName);
+  const safeAcceptorPhone = escapeHtml(acceptorPhone);
 
-    // Verify connection configuration
-    await new Promise((resolve, reject) => {
-      transporter.verify(function (error, success) {
-        if (error) {
-          console.error("SMTP Connection Error:", error);
-          reject(error);
-        } else {
-          console.log("SMTP Server is ready to take our messages");
-          resolve(success);
-        }
-      });
-    });
+  try {
     const info = await transporter.sendMail({
       from: `"JIIT Parcels" <${GMAIL_USER}>`, 
       to: to, 
@@ -67,8 +62,8 @@ export async function sendAcceptanceEmail({
           <div style="background: #f9fafb; padding: 30px; border-radius: 0 0 10px 10px; border: 1px solid #e5e7eb;">
             <div style="background: white; padding: 20px; border-left: 4px solid #10b981; border-radius: 8px; margin-bottom: 20px;">
               <h2 style="margin: 0 0 15px; color: #059669; font-size: 18px;">ACCEPTOR DETAILS</h2>
-              <p style="margin: 5px 0;"><strong>Name:</strong> ${acceptorName}</p>
-              <p style="margin: 5px 0;"><strong>Phone:</strong> <a href="tel:${acceptorPhone}">${acceptorPhone}</a></p>
+              <p style="margin: 5px 0;"><strong>Name:</strong> ${safeAcceptorName}</p>
+              <p style="margin: 5px 0;"><strong>Phone:</strong> <a href="tel:${safeAcceptorPhone}">${safeAcceptorPhone}</a></p>
             </div>
             <div style="background: #eff6ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
               <h3 style="margin: 0 0 10px; color: #1e40af; font-size: 16px;">REQUEST SUMMARY</h3>
@@ -83,11 +78,10 @@ export async function sendAcceptanceEmail({
       `
     });
 
-    console.log("EMAIL SENT SUCCESSFULLY. ID: %s", info.messageId);
     return info;
 
   } catch (err) {
-    console.error("Send Mail Failed:", err);
+    console.error("Send Mail Failed:", err instanceof Error ? err.message : err);
     return null;
   }
 }

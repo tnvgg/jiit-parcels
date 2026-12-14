@@ -10,7 +10,8 @@ export function sanitizeInput(input: string): string {
   return validator.escape(validator.trim(cleaned));
 }
 
-export function validatePhone(phone: string): boolean {
+export function validatePhone(phone: unknown): boolean {
+  if (typeof phone !== 'string') return false;
   const cleaned = phone.replace(/\s+/g, '');
   return /^[6-9]\d{9}$/.test(cleaned);
 }

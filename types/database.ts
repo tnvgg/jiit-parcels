@@ -1,5 +1,7 @@
-export type Hostel = 'ABB3' | 'Sarojini' | 'H4' | 'H5'
-export type OrderType = 'food' | 'package'
+export const HOSTELS = ['ABB3', 'Sarojini', 'H3', 'H4', 'H5'] as const
+export type Hostel = (typeof HOSTELS)[number]
+export const ORDER_TYPES = ['food', 'package'] as const
+export type OrderType = (typeof ORDER_TYPES)[number]
 export type RequestStatus = 'waiting' | 'accepted'
 export type UserRole = 'user' | 'admin'
 

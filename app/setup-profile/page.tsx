@@ -40,7 +40,7 @@ export default function SetupProfilePage() {
       const response = await fetch('/api/setup-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, phone, hostel, gender: gender || null })
+        body: JSON.stringify({ phone, hostel, gender: gender || null })
       })
       if (!response.ok) throw new Error('Failed')
       router.push('/')

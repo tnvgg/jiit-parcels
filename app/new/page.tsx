@@ -3,9 +3,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import FeeSlider from '@/components/FeeSlider'
-
-type Hostel = 'ABB3' | 'Sarojini' | 'H3' | 'H4' | 'H5'
-type OrderType = 'food' | 'package'
+import { Hostel, HOSTELS, OrderType, ORDER_TYPES } from '@/types/database'
 
 export default function NewRequestPage() {
   const router = useRouter()
@@ -79,81 +77,87 @@ export default function NewRequestPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-black text-gray-400">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-        <p>Preparing form...</p>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="spinner"></div>
       </div>
     )
   }
 
+  const choice = "flex-1 text-center px-3 py-2.5 rounded border border-black text-sm font-semibold cursor-pointer transition hover:bg-neutral-100 has-[:checked]:bg-black has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-black has-[:focus-visible]:ring-offset-2"
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8 bg-black min-h-screen">
-      <div className="mb-6">
-        <button onClick={() => router.push('/')} className="text-blue-400 hover:text-blue-300 mb-4 transition">← Back</button>
-        <h1 className="text-2xl font-bold text-white">New Pickup Request</h1>
-      </div>
-      <form onSubmit={handleSubmit} className="bg-neutral-900 border border-neutral-800 rounded-lg p-6 space-y-6">
-        {errorMsg && <div className="p-3 bg-red-900/20 text-red-400 border border-red-800 rounded">{errorMsg}</div>}
+    <div className="max-w-xl mx-auto px-4 py-6 min-h-screen">
+      <button onClick={() => router.push('/')} className="text-sm text-neutral-300 hover:text-white mb-4">← Back</button>
+      <h1 className="text-2xl font-bold mb-5">Request a pickup</h1>
+
+      <form onSubmit={handleSubmit} className="slip p-5 sm:p-6 space-y-6">
+        <fieldset>
+          <legend className="field-label">Which gate is it at?</legend>
+          <div className="flex gap-2">
+            {['1', '2', '3'].map((g) => (
+              <label key={g} className={`relative ${choice}`}>
+                <input type="radio" name="gate" value={g} checked={gateNumber === g} onChange={() => setGateNumber(g)} className="sr-only" required />
+                Gate {g}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Hostel</label>
-          <select value={hostel} onChange={(e) => setHostel(e.target.value as Hostel)} className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg focus:outline-none focus:border-blue-500 transition">
-            <option value="ABB3">ABB3</option>
-            <option value="Sarojini">Sarojini</option>
-            <option value="H3">H3</option>
-            <option value="H4">H4</option>
-            <option value="H5">H5</option>
+          <label htmlFor="hostel" className="field-label">Bring it to</label>
+          <select id="hostel" value={hostel} onChange={(e) => setHostel(e.target.value as Hostel)} className="field">
+            {HOSTELS.map((h) => <option key={h} value={h}>{h}</option>)}
           </select>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Gate Number</label>
-          <select value={gateNumber} onChange={(e) => setGateNumber(e.target.value)} className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg focus:outline-none focus:border-blue-500 transition" required>
-            <option value="" disabled>Select Gate</option>
-            <option value="1">Gate 1</option>
-            <option value="2">Gate 2</option>
-            <option value="3">Gate 3</option>
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Order Type</label>
-          <div className="flex gap-4 text-white">
-            <label className="flex items-center cursor-pointer hover:text-blue-400 transition"><input type="radio" name="orderType" value="food" checked={orderType === 'food'} onChange={(e) => setOrderType(e.target.value as OrderType)} className="mr-2" /> Food</label>
-            <label className="flex items-center cursor-pointer hover:text-blue-400 transition"><input type="radio" name="orderType" value="package" checked={orderType === 'package'} onChange={(e) => setOrderType(e.target.value as OrderType)} className="mr-2" /> Package</label>
+
+        <fieldset>
+          <legend className="field-label">What is it?</legend>
+          <div className="flex gap-2">
+            {ORDER_TYPES.map((t) => (
+              <label key={t} className={`relative capitalize ${choice}`}>
+                <input type="radio" name="orderType" value={t} checked={orderType === t} onChange={() => setOrderType(t)} className="sr-only" />
+                {t}
+              </label>
+            ))}
           </div>
-        </div>
-        <div>
-           <label className="block text-sm font-medium text-gray-300 mb-2">ETA</label>
-           <input
-           type="text"
-           value={customEta}
-           onChange={(e) => setCustomEta(e.target.value)}
-           placeholder="e.g. 10 mins / 5:30 PM"
-           maxLength={50}
-           className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg"
-           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Payment</label>
-          <div className="flex gap-4 text-white">
-            <label className="flex items-center cursor-pointer">
-              <input type="radio" name="paid" checked={paid === true} onChange={() => setPaid(true)} className="mr-2" /> Paid
+        </fieldset>
+
+        <fieldset>
+          <legend className="field-label">Have you paid for it?</legend>
+          <div className="flex gap-2">
+            <label className={`relative ${choice}`}>
+              <input type="radio" name="paid" checked={paid} onChange={() => setPaid(true)} className="sr-only" />
+              Paid
             </label>
-            <label className="flex items-center cursor-pointer">
-              <input type="radio" name="paid" checked={paid === false} onChange={() => setPaid(false)} className="mr-2" /> Unpaid
+            <label className={`relative ${choice}`}>
+              <input type="radio" name="paid" checked={!paid} onChange={() => setPaid(false)} className="sr-only" />
+              Unpaid
             </label>
           </div>
-        </div>
+        </fieldset>
+
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
-          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg focus:outline-none focus:border-blue-500 transition" required placeholder="9876543210" />
+          <label htmlFor="eta" className="field-label">When does it arrive?</label>
+          <input id="eta" type="text" value={customEta} onChange={(e) => setCustomEta(e.target.value)} placeholder="10 mins or 5:30 PM" maxLength={50} className="field" />
+          <p className="text-xs text-neutral-600 mt-2">Leave it empty if it&apos;s already here.</p>
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">Additional Details</label>
-          <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} rows={3} className="w-full px-3 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg resize-y" placeholder="Specify package details." />
-          <div className="text-right text-xs text-gray-500 mt-1">{details.length}/1000</div>
+          <label htmlFor="phone" className="field-label">Your phone number</label>
+          <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="field" required placeholder="9876543210" />
         </div>
+
+        <div>
+          <label htmlFor="details" className="field-label">Anything else? <span className="font-normal text-neutral-600">(optional)</span></label>
+          <textarea id="details" value={details} onChange={(e) => setDetails(e.target.value)} maxLength={1000} rows={3} className="field resize-y" placeholder="Small brown box, name on it is Riya" />
+        </div>
+
         <FeeSlider initialValue={25} onChange={setPrice} />
-        <button type="submit" disabled={submitting} className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-800 transition font-medium">
-          {submitting ? 'Posting...' : 'Post Request'}
+
+        {errorMsg && <p className="alert" role="alert">{errorMsg}</p>}
+
+        <button type="submit" disabled={submitting} className="btn w-full py-3 text-base">
+          {submitting ? 'Posting...' : 'Post request'}
         </button>
       </form>
     </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { PickupRequest } from '@/types/database'
 import AcceptModal from './AcceptModal'
 import ReportModal from './ReportModal'
@@ -29,115 +30,56 @@ export default function PickupCard({ request, currentUserId, isBanned, onUpdate 
 
   return (
     <>
-      <div className={`bg-neutral-900 border rounded-lg p-5 transition ${
-        isAccepted ? 'border-green-800 shadow-sm' : 'border-neutral-800 hover:border-neutral-700'
-      }`}>
-        <div className="flex justify-between items-start mb-4">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                isAccepted ? 'bg-green-900/30 text-green-400' : 'bg-blue-900/30 text-blue-400'
-              }`}>
-                {isAccepted ? 'Accepted' : request.hostel}
-              </span>
-              <span className="px-3 py-1 bg-neutral-800 text-gray-300 rounded-full text-sm">
-                Gate {request.gate_number}
-              </span>
-            </div>
-            <p className="text-sm text-gray-500">{formatTime(request.created_at)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-2xl font-bold text-white">₹{request.price}</p>
-          </div>
+      <article className="slip">
+        <div className="flex justify-between items-center gap-3 px-5 py-4 text-2xl font-bold tracking-tight">
+          <span>Gate {request.gate_number}</span>
+          <ArrowRight className="w-6 h-6 shrink-0" aria-label="to" />
+          <span>{request.hostel}</span>
         </div>
 
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-500">Type:</span>
-            <span className="capitalize text-sm text-gray-200">{request.order_type}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-500">ETA:</span>
-            <span className="text-sm text-gray-200">{request.eta}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-500">Paid:</span>
-            <span className={`text-sm font-medium ${request.paid ? 'text-green-400' : 'text-orange-400'}`}>
-              {request.paid ? 'Yes' : 'No'}
-            </span>
-          </div>
-          {request.details && (
-            <div className="mt-3 pt-3 border-t border-neutral-800">
-              <p className="text-sm text-gray-300">{request.details}</p>
-            </div>
-          )}
+        <div className="grid grid-cols-[auto_1fr_auto] gap-4 px-5 py-3 border-y border-black text-sm">
+          <span className="capitalize">{request.order_type}</span>
+          <span className="text-center break-words min-w-0">{request.eta}</span>
+          <span className="text-right">{request.paid ? 'Paid' : 'Unpaid'}</span>
         </div>
-        
-        <div className="flex flex-col gap-2">
-          {isRequester && isAccepted && request.accepter && (
-            <button
-              onClick={() => setShowContactModal(true)}
-              className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium text-sm flex items-center justify-center gap-2"
-            >
-              <span>👤</span> View Accepter Details
-            </button>
-          )}
 
-          {isAccepter && isAccepted && request.requester && (
-            <button
-              onClick={() => setShowContactModal(true)}
-              className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium text-sm flex items-center justify-center gap-2"
-            >
-              <span>👤</span> View Requester Details
-            </button>
-          )}
+        {request.details && (
+          <p className="px-5 py-3 border-b border-black text-sm break-words">{request.details}</p>
+        )}
 
-          {isRequester ? (
-            <div className="flex gap-2">
-              {!isAccepted && (
-                <button
-                  onClick={() => setShowUpdatePriceModal(true)}
-                  className="flex-1 px-4 py-2 bg-blue-900/30 text-blue-400 border border-blue-900/50 rounded-lg hover:bg-blue-900/40 transition font-medium text-sm"
-                >
-                  Increase Price
+        <div className="flex flex-wrap justify-between items-center gap-3 px-5 py-4">
+          <div>
+            <p className="text-2xl font-bold leading-tight">₹{request.price}</p>
+            <p className="text-xs text-neutral-600">{formatTime(request.created_at)}</p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {isRequester && isAccepted && request.accepter && (
+              <button onClick={() => setShowContactModal(true)} className="btn">View accepter</button>
+            )}
+            {isAccepter && isAccepted && request.requester && (
+              <button onClick={() => setShowContactModal(true)} className="btn">View requester</button>
+            )}
+
+            {isRequester ? (
+              isAccepted ? (
+                <button onClick={() => setShowReportModal(true)} className="btn-outline">Report</button>
+              ) : (
+                <>
+                  <button onClick={() => setShowDeleteModal(true)} className="btn-outline">Delete</button>
+                  <button onClick={() => setShowUpdatePriceModal(true)} className="btn">Raise price</button>
+                </>
+              )
+            ) : (
+              request.status === 'waiting' && (
+                <button onClick={() => setShowAcceptModal(true)} disabled={isBanned} className="btn">
+                  {isBanned ? 'Account restricted' : 'Accept'}
                 </button>
-              )}
-              
-              {!isAccepted && (
-                <button
-                  onClick={() => setShowDeleteModal(true)}
-                  className="flex-1 px-4 py-2 bg-neutral-800 text-gray-300 border border-neutral-700 rounded-lg hover:bg-neutral-700 transition font-medium text-sm"
-                >
-                  Delete
-                </button>
-              )}
-              
-              {isAccepted && (
-                <button
-                  onClick={() => setShowReportModal(true)}
-                  className="w-full px-4 py-2 bg-red-900/20 text-red-400 border border-red-900/30 rounded-lg hover:bg-red-900/30 transition font-medium text-sm"
-                >
-                  Report Issue
-                </button>
-              )}
-            </div>
-          ) : (
-            request.status === 'waiting' && (
-              <button
-                onClick={() => setShowAcceptModal(true)}
-                disabled={isBanned}
-                className={`w-full px-4 py-2 rounded-lg font-medium transition ${
-                  isBanned
-                    ? 'bg-neutral-800 text-gray-500 cursor-not-allowed'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                }`}
-              >
-                {isBanned ? 'Account Restricted' : 'Accept'}
-              </button>
-            )
-          )}
+              )
+            )}
+          </div>
         </div>
-      </div>
+      </article>
 
       {showAcceptModal && (
         <AcceptModal

@@ -21,33 +21,28 @@ export default function PriceSlider({ onChange, initialValue }: { onChange: (pri
   };
 
   return (
-    <div className="space-y-3 bg-neutral-800 p-4 rounded-lg border border-neutral-700">
-      <div className="flex justify-between items-center">
-        <label className="block text-sm font-medium text-gray-300">
-          Delivery Fee
-        </label>
-        <span className="text-2xl font-bold text-blue-400">₹{price}</span>
+    <div>
+      <div className="flex justify-between items-baseline mb-2">
+        <label htmlFor="delivery-fee" className="text-sm font-semibold">Delivery fee</label>
+        <span className="text-2xl font-bold">₹{price}</span>
       </div>
-      
+
       <input
+        id="delivery-fee"
         type="range"
         min={rules.min}
         max={rules.max}
         step={5}
         value={price}
         onChange={handleChange}
-        className="w-full h-2 bg-neutral-700 rounded-lg appearance-none cursor-pointer accent-blue-600"
+        className="w-full cursor-pointer accent-black"
       />
-      
-      <div className="flex justify-between text-xs text-gray-500">
-        <span>Min: ₹{rules.min}</span>
-        <span className="text-blue-400 font-medium">Suggested: ₹{rules.suggested}</span>
-        <span>Max: ₹{rules.max}</span>
+
+      <div className="flex justify-between text-xs text-neutral-600 mt-1">
+        <span>₹{rules.min}</span>
+        <span>₹{rules.suggested} is usual right now</span>
+        <span>₹{rules.max}</span>
       </div>
-      
-      <p className="text-xs text-gray-400 mt-1">
-        Tip: Higher prices get accepted faster xp
-      </p>
     </div>
   );
 }

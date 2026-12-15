@@ -47,54 +47,28 @@ export default function UpdatePriceModal({ requestId, currentPrice, onClose, onS
   }
 
   return (
-    <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-neutral-900 rounded-lg max-w-md w-full p-6 border border-neutral-800">
-        <h2 className="text-xl font-bold text-white mb-2">Increase Price</h2>
-        <p className="text-sm text-gray-400 mb-4">
-          You can only increase the price, not decrease it.
-        </p>
-        
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-400 mb-2">
-            New Price (₹)
-          </label>
-          <input
-            type="number"
-            value={price}
-            onChange={(e) => setPrice(Number(e.target.value))}
-            min={currentPrice + 1}
-            max="1000"
-            step="5"
-            className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
-          />
-          <p className="text-xs text-gray-500 mt-2">
-            Current price: <span className="font-semibold text-white">₹{currentPrice}</span>
-          </p>
-          <p className="text-xs text-blue-400 mt-1">
-            Minimum new price: ₹{currentPrice + 1}
-          </p>
-        </div>
+    <div className="overlay">
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Raise price">
+        <h2 className="text-xl font-bold mb-1">Raise the price</h2>
+        <p className="text-sm text-neutral-600 mb-5">It&apos;s ₹{currentPrice} now. You can only go up.</p>
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-900/20 border border-red-900/30 rounded-lg text-red-400 text-sm">
-            {error}
-          </div>
-        )}
+        <label htmlFor="new-price" className="field-label">New price (₹)</label>
+        <input
+          id="new-price"
+          type="number"
+          value={price}
+          onChange={(e) => setPrice(Number(e.target.value))}
+          min={currentPrice + 1}
+          max="1000"
+          className="field mb-5"
+        />
+
+        {error && <p className="alert mb-4" role="alert">{error}</p>}
 
         <div className="flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 px-4 py-2 bg-neutral-800 text-gray-300 rounded-lg hover:bg-neutral-700 transition"
-            disabled={loading}
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleUpdate}
-            disabled={loading || price <= currentPrice}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Updating...' : 'Increase Price'}
+          <button onClick={onClose} disabled={loading} className="btn-outline flex-1">Cancel</button>
+          <button onClick={handleUpdate} disabled={loading || price <= currentPrice} className="btn flex-1">
+            {loading ? 'Saving...' : 'Raise price'}
           </button>
         </div>
       </div>

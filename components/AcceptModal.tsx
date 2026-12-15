@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { ArrowRight, Phone } from 'lucide-react'
 import { PickupRequest } from '@/types/database'
+import Logo from './Logo'
 
 interface AcceptModalProps {
   request: PickupRequest
@@ -85,125 +87,87 @@ export default function AcceptModal({ request, currentUserId, onClose, onSuccess
   }
 
   if (success && acceptedData) {
+    const hasPhone = acceptedData.requesterPhone !== 'Not provided'
     return (
-      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div className="bg-neutral-900 border border-neutral-800 rounded-lg max-w-md w-full p-6 animate-in fade-in zoom-in-95 duration-200">
-          <div className="text-center mb-6">
-            <div className="w-16 h-16 bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4 border border-green-900/50">
-              <span className="text-3xl">🎉</span>
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">Request Accepted!</h3>
-            <p className="text-sm text-gray-400">Contact the requester immediately</p>
-          </div>
+      <div className="overlay">
+        <div className="sheet text-center" role="dialog" aria-modal="true" aria-label="Request accepted">
+          <Logo className="w-20 h-20 mx-auto mb-3" />
+          <h3 className="text-2xl font-bold mb-1">It&apos;s yours to carry</h3>
+          <p className="text-sm text-neutral-600 mb-6">Let {acceptedData.requesterName} know you&apos;re on it</p>
 
-          <div className="bg-neutral-800 p-5 rounded-xl border border-neutral-700 mb-6">
-             <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">Deliver To</p>
-             <p className="text-lg font-bold text-white mb-4">{acceptedData.requesterName}</p>
-             
-             <a 
-               href={`tel:${acceptedData.requesterPhone}`} 
-               className="flex items-center justify-center gap-2 w-full py-3 bg-green-600 hover:bg-green-500 text-white rounded-lg transition font-bold shadow-lg shadow-green-900/20"
-             >
-               <span>📞</span> Call {acceptedData.requesterPhone}
-             </a>
-          </div>
+          {hasPhone ? (
+            <a href={`tel:${acceptedData.requesterPhone}`} className="btn w-full py-3 text-base">
+              <Phone className="w-4 h-4" aria-hidden="true" /> Call {acceptedData.requesterPhone}
+            </a>
+          ) : (
+            <p className="alert">Their phone number isn&apos;t available</p>
+          )}
 
-          <button
-            onClick={handleCloseSuccess}
-            className="w-full px-4 py-3 bg-neutral-800 text-gray-300 border border-neutral-700 rounded-lg hover:bg-neutral-700 transition font-medium"
-          >
-            Close & Refresh
-          </button>
+          <button onClick={handleCloseSuccess} className="btn-outline w-full mt-3">Done</button>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-lg max-w-md w-full p-6 shadow-2xl">
-        <h3 className="text-xl font-bold text-white mb-4">Accept Pickup Request?</h3>
-        
-        <div className="bg-neutral-800/50 p-4 rounded-lg mb-6 space-y-3 border border-neutral-700/50">
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-400">Hostel</span>
-            <span className="text-white font-medium">{request.hostel}</span>
+    <div className="overlay">
+      <div className="sheet" role="dialog" aria-modal="true" aria-label="Accept request">
+        <h3 className="text-xl font-bold mb-4">Accept this pickup?</h3>
+
+        <div className="border border-black rounded mb-6">
+          <div className="flex justify-between items-center gap-3 px-4 py-3 text-xl font-bold">
+            <span>Gate {request.gate_number}</span>
+            <ArrowRight className="w-5 h-5 shrink-0" aria-label="to" />
+            <span>{request.hostel}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-400">Gate</span>
-            <span className="text-white font-medium">{request.gate_number}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-400">Item</span>
-            <span className="text-white font-medium capitalize">{request.order_type}</span>
-          </div>
-          <div className="pt-2 border-t border-neutral-700 flex justify-between items-center mt-2">
-            <span className="text-gray-400 text-sm">You Earn</span>
-            <span className="text-green-400 font-bold text-lg">₹{request.price}</span>
+          <div className="flex justify-between px-4 py-3 border-t border-black text-sm">
+            <span className="capitalize">{request.order_type}</span>
+            <span>You earn <strong>₹{request.price}</strong></span>
           </div>
         </div>
 
         <div className="mb-6">
-          <label className="block text-xs font-medium text-gray-400 mb-2 uppercase tracking-wider">
-            Confirm Your Phone Number <span className="text-red-500">*</span>
-          </label>
-          
+          <p className="field-label">Your phone number</p>
           {loadingProfile ? (
-            <div className="h-10 w-full bg-neutral-800 animate-pulse rounded-lg"></div>
+            <div className="h-11 w-full bg-neutral-200 animate-pulse rounded"></div>
           ) : usingSavedPhone ? (
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-300">Using your saved number</span>
-              <button
-                type="button"
-                onClick={() => setChangingPhone(true)}
-                className="text-blue-400 hover:text-blue-300 transition"
-              >
+              <span>Using your saved number</span>
+              <button type="button" onClick={() => setChangingPhone(true)} className="font-semibold underline underline-offset-4">
                 change
               </button>
             </div>
           ) : (
             <div className="relative">
-                <span className="absolute left-3 top-2.5 text-gray-500 text-sm">+91</span>
-                <input
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => {
-                    setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))
-                    if (error) setError(null)
-                    }}
-                    placeholder="Enter 10-digit number"
-                    className="w-full bg-black border border-neutral-700 text-white pl-10 pr-4 py-2.5 rounded-lg focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition placeholder-gray-700"
-                    maxLength={10}
-                    autoFocus={!phoneNumber} 
-                />
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600">+91</span>
+              <input
+                type="tel"
+                aria-label="Your phone number"
+                value={phoneNumber}
+                onChange={(e) => {
+                  setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))
+                  if (error) setError(null)
+                }}
+                placeholder="9876543210"
+                className="field pl-12"
+                maxLength={10}
+                autoFocus={!phoneNumber}
+              />
             </div>
           )}
-          <p className="text-[10px] text-gray-500 mt-2 leading-relaxed">
-            Required so the requester can call you. We will save this for next time.
-          </p>
+          <p className="text-xs text-neutral-600 mt-2">The requester will use this to call you. It&apos;s saved for next time.</p>
         </div>
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-900/20 border border-red-800/50 rounded-lg flex items-start gap-2">
-            <span className="text-red-500 mt-0.5">⚠️</span>
-            <p className="text-sm text-red-400">{error}</p>
-          </div>
-        )}
+        {error && <p className="alert mb-4" role="alert">{error}</p>}
 
         <div className="flex gap-3">
-          <button
-            onClick={onClose}
-            disabled={accepting}
-            className="flex-1 px-4 py-2.5 border border-neutral-700 text-gray-300 rounded-lg hover:bg-neutral-800 transition font-medium disabled:opacity-50"
-          >
-            Cancel
-          </button>
+          <button onClick={onClose} disabled={accepting} className="btn-outline flex-1">Cancel</button>
           <button
             onClick={handleAccept}
             disabled={accepting || loadingProfile || (!usingSavedPhone && phoneNumber.length !== 10)}
-            className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-500 transition font-bold disabled:bg-neutral-800 disabled:text-gray-500 disabled:cursor-not-allowed shadow-lg shadow-blue-900/20"
+            className="btn flex-1"
           >
-            {accepting ? 'Processing...' : 'Confirm & Accept'}
+            {accepting ? 'Accepting...' : 'Accept'}
           </button>
         </div>
       </div>

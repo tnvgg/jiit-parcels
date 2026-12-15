@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
-import { Hostel } from '@/types/database'
-import { Loader2 } from 'lucide-react'
+import { Hostel, HOSTELS } from '@/types/database'
+import Logo from '@/components/Logo'
 
 export default function SetupProfilePage() {
   const router = useRouter()
@@ -51,28 +51,27 @@ export default function SetupProfilePage() {
     }
   }
 
-  if (loading) return <div className="min-h-screen bg-black flex items-center justify-center"><Loader2 className="w-8 h-8 text-blue-600 animate-spin" /></div>
+  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="spinner"></div></div>
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neutral-900 to-black flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-neutral-900 rounded-2xl border border-neutral-800 p-8">
-        <h1 className="text-2xl font-bold text-white mb-6">Complete Profile</h1>
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="max-w-sm w-full">
+        <Logo className="w-20 h-20 mx-auto mb-3" />
+        <h1 className="text-2xl font-bold text-center mb-6">Set up your profile</h1>
+        <form onSubmit={handleSubmit} className="slip p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">Phone *</label>
-            <input type="tel" value={phone} onChange={(e) => { const v = e.target.value.replace(/\D/g, ''); if (v.length <= 10) setPhone(v) }} className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg" required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">Hostel *</label>
-            <select value={hostel} onChange={(e) => setHostel(e.target.value as Hostel)} className="w-full px-4 py-2 bg-neutral-800 border border-neutral-700 text-white rounded-lg">
-              <option value="ABB3">ABB3</option>
-              <option value="Sarojini">Sarojini</option>
-              <option value="H4">H4</option>
-              <option value="H5">H5</option>
+            <label htmlFor="hostel" className="field-label">Hostel</label>
+            <select id="hostel" value={hostel} onChange={(e) => setHostel(e.target.value as Hostel)} className="field">
+              {HOSTELS.map((h) => <option key={h} value={h}>{h}</option>)}
             </select>
           </div>
-          <button type="submit" disabled={submitting} className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-blue-800">
-            {submitting ? 'Saving...' : 'Complete Setup'}
+          <div>
+            <label htmlFor="phone" className="field-label">Phone number</label>
+            <input id="phone" type="tel" value={phone} onChange={(e) => { const v = e.target.value.replace(/\D/g, ''); if (v.length <= 10) setPhone(v) }} className="field" placeholder="9876543210" required />
+            <p className="text-xs text-neutral-600 mt-2">Only shared with the person you&apos;re matched with.</p>
+          </div>
+          <button type="submit" disabled={submitting} className="btn w-full py-3">
+            {submitting ? 'Saving...' : 'Save and continue'}
           </button>
         </form>
       </div>
